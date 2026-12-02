@@ -6,7 +6,7 @@
 # Digest as well as tag on every FROM: a tag is a pointer the publisher can move,
 # and "the image CI built" and "the image a laptop built an hour later" were only
 # the same thing by luck. Dependabot updates both halves together.
-FROM debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2 AS whisper
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS whisper
 RUN apt-get update && apt-get install -y --no-install-recommends \
       git build-essential cmake ca-certificates curl \
     && rm -rf /var/lib/apt/lists/*
