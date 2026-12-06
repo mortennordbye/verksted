@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FastifyInstance } from "fastify";
 
 let app: FastifyInstance;
@@ -247,14 +247,21 @@ describe("the review queue", () => {
   });
 
   it("does not take back what was turned down, until it has been a while (backlog)", async () => {
-    await store.propose({ slug: "nope", text: "Something it misread." });
+    // propose() reads the clock itself, so the clock is pinned to the day of the "no".
     const at = Date.parse("2026-09-01T00:00:00Z");
-    expect(await store.dropProposal("nope", at)).toBe(true);
-    await expect(store.propose({ slug: "nope", text: "Something it misread." })).rejects.toThrow(
-      /turned down/,
-    );
-    // Ninety days later a "no" is old news, and the idea may come back.
-    expect(await store.droppedProposals(at + 91 * 24 * 60 * 60_000)).toEqual({});
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(at);
+    try {
+      await store.propose({ slug: "nope", text: "Something it misread." });
+      expect(await store.dropProposal("nope", at)).toBe(true);
+      await expect(store.propose({ slug: "nope", text: "Something it misread." })).rejects.toThrow(
+        /turned down/,
+      );
+      // Ninety days later a "no" is old news, and the idea may come back.
+      expect(await store.droppedProposals(at + 91 * 24 * 60 * 60_000)).toEqual({});
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("replaces its own proposal rather than stacking duplicates", async () => {
