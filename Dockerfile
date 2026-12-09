@@ -33,7 +33,7 @@ RUN curl -fsSL -o /ggml-base.en.bin \
 
 # ---------- base: tmux + gh + agent CLIs + toolchains (shared by dev and runtime) ----------
 # python3/make/g++ also compile node-pty (no prebuilds).
-FROM node:24-trixie-slim@sha256:173f125896c3b47ddf056734c7ea789d04595a6a08769a8f78e0df642781fb66 AS base
+FROM node:24-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS base
 # Without a UTF-8 locale tmux renders every multibyte glyph as "_" (TUI borders,
 # spinners, the Claude logo). C.UTF-8 ships with the base image.
 #
@@ -356,7 +356,7 @@ WORKDIR /app
 
 # ---------- build: compile frontend + backend, prod deps for backend ----------
 # Same node base as runtime so node-pty's compiled .node binary matches the ABI.
-FROM node:24-trixie-slim@sha256:173f125896c3b47ddf056734c7ea789d04595a6a08769a8f78e0df642781fb66 AS build
+FROM node:24-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS build
 RUN apt-get update && apt-get install -y --no-install-recommends \
       python3 make g++ \
     && rm -rf /var/lib/apt/lists/*
