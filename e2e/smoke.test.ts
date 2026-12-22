@@ -275,7 +275,12 @@ beforeAll(async () => {
   page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
   page.on("console", (m) => m.type() === "error" && problems.push(`console: ${m.text()}`));
   page.on("pageerror", (e) => problems.push(`pageerror: ${e.message}`));
-  page.on("requestfailed", (r) => problems.push(`request: ${r.url()}`));
+  // Aborted is the page leaving: chromium reports the open event stream of every
+  // page a goto replaces.
+  page.on("requestfailed", (r) => {
+    const why = r.failure()?.errorText;
+    if (why !== "net::ERR_ABORTED") problems.push(`request: ${r.url()} ${why}`);
+  });
 });
 
 afterAll(async () => {
