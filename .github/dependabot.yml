@@ -33,6 +33,9 @@ updates:
       # One PR for the routine bumps; anything major still arrives on its own.
       minor-and-patch:
         update-types: [minor, patch]
+        # Its version is also in the Dockerfile (image-pins.test.ts), which
+        # dependabot does not edit, so in the group it would block the rest.
+        exclude-patterns: [playwright-core]
       # The auto-merge workflow reads this exact group name.
       security:
         applies-to: security-updates

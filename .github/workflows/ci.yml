@@ -11,6 +11,9 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
+permissions:
+  contents: read
+
 jobs:
   # Through the dev image, as `make lint` and `make test` run it, so node-pty,
   # ripgrep and shellcheck are the image's and not the runner's. Root in the
