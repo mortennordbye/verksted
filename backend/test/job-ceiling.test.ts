@@ -29,7 +29,7 @@ describe("an assistant job whose turn never starts", () => {
     const journal = await import("../src/journal-store.js");
     const log = { info: () => {}, warn: () => {}, error: () => {} };
 
-    await expect(runJournal(log as never, journal.today())).rejects.toThrow(BusyError);
+    await expect(runJournal(log, journal.today())).rejects.toThrow(BusyError);
     expect(refund).toHaveBeenCalledWith(1);
   });
 });
