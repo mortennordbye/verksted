@@ -13,7 +13,7 @@
     "@fastify/compress": "^9.4.2",
     "@fastify/helmet": "^13.2.1",
     "@fastify/rate-limit": "^11.3.0",
-    "@fastify/static": "^10.1.10",
+    "@fastify/static": "^11.0.0",
     "@fastify/websocket": "^11.3.8",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "croner": "^11.1.0",
