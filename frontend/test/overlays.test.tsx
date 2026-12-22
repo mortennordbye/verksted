@@ -67,7 +67,8 @@ describe("an overlay", () => {
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "first" }));
 
     fireEvent.keyDown(document.activeElement!, { key: "Escape" });
-    expect(onClose).toHaveBeenCalledTimes(1);
+    // jsdom has matchMedia, so the way-out animation plays before onClose.
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
 
     unmount();
     await waitFor(() => expect(document.activeElement).toBe(opener));
