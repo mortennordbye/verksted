@@ -11,11 +11,12 @@ on:
     - cron: "17 4 * * 1"
   workflow_dispatch:
 
-permissions:
-  packages: write
+permissions: {}
 
 jobs:
   prune:
+    permissions:
+      packages: write
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

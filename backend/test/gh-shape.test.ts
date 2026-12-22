@@ -45,7 +45,7 @@ function missing(fixture: Record<string, unknown>, real: unknown[], at = ""): st
   return out;
 }
 
-describe.skipIf(!REPO)("gh's own answers against the fixtures", () => {
+describe.skipIf(!REPO)("gh's own answers against the fixtures", { timeout: 30_000 }, () => {
   it("a pull request has every field the fixture uses", () => {
     const real = gh(["pr", "list", "--state", "all", "--limit", "20", "--json", PR_LIST_FIELDS]);
     expect(real.length).toBeGreaterThan(0);
