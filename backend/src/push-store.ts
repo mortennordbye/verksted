@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import webpush from "web-push";
+import * as webpush from "web-push";
 import { env } from "./env.js";
 import { writeJsonAtomic } from "./atomic-json.js";
 import type { Logger } from "./logger.js";

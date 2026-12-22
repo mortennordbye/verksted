@@ -6,7 +6,7 @@
 # Digest as well as tag on every FROM: a tag is a pointer the publisher can move,
 # and "the image CI built" and "the image a laptop built an hour later" were only
 # the same thing by luck. Dependabot updates both halves together.
-FROM debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2 AS whisper
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS whisper
 RUN apt-get update && apt-get install -y --no-install-recommends \
       git build-essential cmake ca-certificates curl \
     && rm -rf /var/lib/apt/lists/*
@@ -33,7 +33,7 @@ RUN curl -fsSL -o /ggml-base.en.bin \
 
 # ---------- base: tmux + gh + agent CLIs + toolchains (shared by dev and runtime) ----------
 # python3/make/g++ also compile node-pty (no prebuilds).
-FROM node:24-trixie-slim@sha256:173f125896c3b47ddf056734c7ea789d04595a6a08769a8f78e0df642781fb66 AS base
+FROM node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6 AS base
 # Without a UTF-8 locale tmux renders every multibyte glyph as "_" (TUI borders,
 # spinners, the Claude logo). C.UTF-8 ships with the base image.
 #
@@ -72,7 +72,7 @@ ENV PLAYWRIGHT_SKIP_BROWSER_GC=1
 # --with-deps runs apt-get itself, so the lists it leaves behind are cleaned
 # here rather than in the apt layers above.
 RUN --mount=type=cache,target=/root/.npm \
-    npx --yes playwright@1.64.1 install --with-deps chromium \
+    npx --yes playwright@1.66.0 install --with-deps chromium \
     && rm -rf /var/lib/apt/lists/*
 
 # uv, for projects that pin a Python this image does not ship. trixie gives
@@ -111,15 +111,15 @@ RUN install -m 0755 -d /etc/apt/keyrings \
 # Outside the pod — a laptop, CI — there is no token and every command simply
 # fails to find a cluster, which is the correct outcome.
 #
-# The minor is pinned to the cluster's (Genesis is on 1.35): pkgs.k8s.io serves
+# The minor is pinned to the cluster's (Genesis is on 1.36): pkgs.k8s.io serves
 # one repository per minor, and kubectl only promises to work one minor either
 # side of the apiserver. Bump this together with a Talos/Kubernetes upgrade.
-RUN curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.35/deb/Release.key \
+RUN curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.36/deb/Release.key \
       -o /etc/apt/keyrings/kubernetes.asc \
     && chmod a+r /etc/apt/keyrings/kubernetes.asc \
     # Armored key referenced directly, as in the docker block above — this image
     # has no gnupg, so there is nothing to dearmor with.
-    && echo "deb [signed-by=/etc/apt/keyrings/kubernetes.asc] https://pkgs.k8s.io/core:/stable:/v1.35/deb/ /" \
+    && echo "deb [signed-by=/etc/apt/keyrings/kubernetes.asc] https://pkgs.k8s.io/core:/stable:/v1.36/deb/ /" \
        > /etc/apt/sources.list.d/kubernetes.list \
     && apt-get update && apt-get install -y --no-install-recommends kubectl \
     && rm -rf /var/lib/apt/lists/* \
@@ -203,12 +203,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # amd64 runner. helm is piped into tar, so it is written to a file first: a
 # checksum after the extract would be checking what the archive already got to
 # do.
-ARG YQ_VERSION=v4.53.6
-ARG HELM_VERSION=v4.2.4
-ARG YQ_SHA256_amd64=c5f056448f973ae7d39b5401949648a78f2dc1947d6a8eb65be60d5c504b9385
-ARG YQ_SHA256_arm64=88a1016bc1d657375a35864e4f44b6f333df8ff97b559f51bba0adcb2169df09
-ARG HELM_SHA256_amd64=c306b46f719b0a4da32d0f78ee21bf90ce8d602f15b22ab753f0674d1670a7f3
-ARG HELM_SHA256_arm64=564de2191b881e9f71b5606b25345821ea1682f06ab90499d3ab22b530176da1
+ARG YQ_VERSION=v4.55.1
+ARG HELM_VERSION=v4.3.3
+ARG YQ_SHA256_amd64=6e92be74575f4a03255b0aff9f7fcba37071a26c955387d4f62ca21ed4e190e9
+ARG YQ_SHA256_arm64=69d0349df0e6b6bcedc7261d4672c09169505fbbbce277e4a20dcec8ee7580e9
+ARG HELM_SHA256_amd64=6cdf79e68da335e67f615c89c9ff090ff4733dbfef5ee8fd5f93ffbdd7460656
+ARG HELM_SHA256_arm64=4df87b2eb63600185b960efb3eb16524e4cc50a0165555943639fae4ca462637
 RUN arch="$(dpkg --print-architecture)" \
     && eval "yq_sha=\$YQ_SHA256_${arch}" \
     && eval "helm_sha=\$HELM_SHA256_${arch}" \
@@ -356,7 +356,7 @@ WORKDIR /app
 
 # ---------- build: compile frontend + backend, prod deps for backend ----------
 # Same node base as runtime so node-pty's compiled .node binary matches the ABI.
-FROM node:24-trixie-slim@sha256:173f125896c3b47ddf056734c7ea789d04595a6a08769a8f78e0df642781fb66 AS build
+FROM node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6 AS build
 RUN apt-get update && apt-get install -y --no-install-recommends \
       python3 make g++ \
     && rm -rf /var/lib/apt/lists/*
