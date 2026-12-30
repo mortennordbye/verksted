@@ -56,7 +56,7 @@ services:
   # dependabot's docker-compose ecosystem — this was the one pinned version in
   # the repo that no updater could see.
   dind:
-    image: docker:29-dind@sha256:3f3c01aaaebf7cce837356b688b7c059a4749f10bd7660dec7c58fc454a283f0
+    image: docker:29-dind@sha256:2e5afaf0dca61bfd7da2939d4d446772b9fdcd2f9da0d18a4613d4a454dfb30c
     privileged: true
     environment:
       # Plain tcp on 2375, pod/compose-network only — no TLS cert dance.
