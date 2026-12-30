@@ -24,7 +24,7 @@
     "mailparser": "^3.15.9",
     "node-pty": "^1.1.0",
     "nodemailer": "^10.1.4",
-    "playwright-core": "1.66.0",
+    "playwright-core": "1.66.1",
     "tsdav": "^2.5.3",
     "web-push": "^4.0.0"
   },
